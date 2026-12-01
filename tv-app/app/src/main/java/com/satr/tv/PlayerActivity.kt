@@ -62,7 +62,7 @@ class PlayerActivity : Activity()
 					lastSave = now
 					val pos = p.currentPosition
 					val off = Playback.offset
-					Thread { try { Core.library.progress(subPath, pos, off, false) } catch(_: Exception) { } }.start()
+					Thread { try { Core.library.progress(subPath, pos, off, false, Playback.scale) } catch(_: Exception) { } }.start()
 				}
 			}
 			handler.postDelayed(this, 80)
@@ -99,7 +99,7 @@ class PlayerActivity : Activity()
 			return
 		}
 		val start = if(resume) info.pos else 0L
-		Playback.start(info.path, cues, "player", start, info.offset)
+		Playback.start(info.path, cues, "player", start, info.offset, info.scale)
 		Playback.playerPos = start
 		Playback.player = control
 		Thread { try { Core.library.progress(info.path, start, info.offset, true) } catch(_: Exception) { } }.start()
@@ -162,7 +162,7 @@ class PlayerActivity : Activity()
 		{
 			val pos = p.currentPosition
 			val off = Playback.offset
-			Thread { try { Core.library.progress(subPath, pos, off, false) } catch(_: Exception) { } }.start()
+			Thread { try { Core.library.progress(subPath, pos, off, false, Playback.scale) } catch(_: Exception) { } }.start()
 		}
 		player = null
 		p?.release()
