@@ -2,6 +2,9 @@
 # Runs inside the Android emulator job: installs سطر, grants the two permissions like the setup
 # tool does, runs the tests in English, then switches the whole TV to Arabic and runs them again.
 set -x
+# the test video for the built-in player, reachable from the emulator at 10.0.2.2:8000
+python3 -m http.server 8000 --directory media > /dev/null 2>&1 < /dev/null &
+SRV=$!
 adb wait-for-device
 adb shell wm size 1920x1080
 adb shell wm density 320
@@ -32,4 +35,5 @@ sleep 8
 python3 tools/tv-test.py ar 0; R2=$?
 adb logcat -d -s Satr:* SatrWeb:* SatrUpdate:* AndroidRuntime:* > logcat.txt
 echo "english=$R1 arabic=$R2"
+kill $SRV 2>/dev/null
 exit $((R1 + R2))
