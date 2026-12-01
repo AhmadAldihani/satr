@@ -90,4 +90,23 @@ class SubsTest
 		}
 		finally { java.util.Locale.setDefault(old) }
 	}
+
+	@Test fun fitsOffsetAndSpeedFromHeardLines()
+	{
+		// one line: only the offset (a 40 s longer intro)
+		val one = Subs.fit(listOf(140_000L to 100_000L), 1.0)
+		assertEquals(40_000L, one.first)
+		assertEquals(1.0, one.second, 1e-9)
+		// two lines an hour apart on a copy that runs 25/23.976 slower
+		val s = 25.0 / 23.976
+		val c1 = 100_000L; val c2 = 3_700_000L
+		val t1 = (c1 * s).toLong() + 40_000; val t2 = (c2 * s).toLong() + 40_000
+		val two = Subs.fit(listOf(t1 to c1, t2 to c2), 1.0)
+		assertEquals(s, two.second, 1e-4)
+		assertEquals(t2.toDouble(), c2 * two.second + two.first, 5.0)
+		// two lines too close together: keep the speed, fix the offset only
+		val close = Subs.fit(listOf(10_000L to 5_000L, 30_000L to 20_000L), 1.0)
+		assertEquals(1.0, close.second, 1e-9)
+		assertEquals(10_000L, close.first)
+	}
 }
