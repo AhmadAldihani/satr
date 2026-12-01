@@ -164,7 +164,8 @@ class OverlayService : Service()
 			lastSave = now
 			val pos = Playback.mediaTime()
 			val off = Playback.offset
-			io.post { try { Core.library.progress(path, pos, off, false) } catch(_: Exception) { } }
+			val sc = Playback.scale
+			io.post { try { Core.library.progress(path, pos, off, false, sc) } catch(_: Exception) { } }
 		}
 	}
 
