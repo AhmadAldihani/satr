@@ -30,6 +30,12 @@ object Playback
 	@Volatile var mode: String = "overlay"; private set
 	@Volatile var offset: Long = 0; private set
 	@Volatile var running: Boolean = false; private set
+	/** Speed fix for copies that run at a different frame rate (1.0 = none). */
+	@Volatile var scale: Double = 1.0; private set
+	/** (film time, cue start) pairs the user confirmed with "this line is being said now". */
+	private val anchors = ArrayList<Pair<Long, Long>>()
+	/** What the media sessions look like right now (shown on the remote page to explain auto-sync). */
+	@Volatile var sessions: List<String> = emptyList()
 	private var base = 0L
 	private var startedAt = 0L
 
@@ -60,15 +66,20 @@ object Playback
 	}
 
 	/** Film time shifted by the user's offset; cues are looked up with this. */
-	fun subtitleTime(): Long = mediaTime() - offset
+	fun subtitleTime(): Long = ((mediaTime() - offset) / scale).toLong()
 
-	fun start(path: String, cues: List<Cue>, mode: String, position: Long, offset: Long) = synchronized(lock) {
+	/** When cue [c] appears on this copy of the film. */
+	fun showTime(c: Cue): Long = (c.start * scale).toLong() + offset
+
+	fun start(path: String, cues: List<Cue>, mode: String, position: Long, offset: Long, scale: Double = 1.0) = synchronized(lock) {
 		if(this.mode == "player" && mode != "player") player?.close()
 		this.path = path
 		this.title = path.substringAfterLast('/').removeSuffix(".srt")
 		this.cues = cues
 		this.mode = mode
 		this.offset = offset
+		this.scale = if(scale in 0.9..1.1) scale else 1.0
+		anchors.clear()
 		base = max(0, position)
 		startedAt = clock()
 		running = false
@@ -109,11 +120,29 @@ object Playback
 
 	fun setOffset(v: Long) = synchronized(lock) { offset = v }
 
+	/** "This line is being said now": fixes the offset (and, with a second line far away, the speed). */
+	fun syncHere(i: Int): Boolean = synchronized(lock) {
+		val c = cues.getOrNull(i) ?: return@synchronized false
+		anchors.add(mediaTime() to c.start)
+		val (o, s) = Subs.fit(anchors, scale)
+		offset = o
+		scale = s
+		true
+	}
+
+	fun anchorCount(): Int = synchronized(lock) { anchors.size }
+
+	fun resetSync() = synchronized(lock) {
+		anchors.clear()
+		offset = 0
+		scale = 1.0
+	}
+
 	/** Jump so that cue [i] is on screen now. */
 	fun jump(i: Int)
 	{
 		val c = cues.getOrNull(i) ?: return
-		seek(c.start + offset + 50)
+		seek(showTime(c) + 50)
 	}
 
 	fun test() { testUntil = clock() + 8000 }
@@ -156,14 +185,17 @@ object Playback
 		o.put("active", p != null)
 		o.put("overlayPermission", Core.canOverlay())
 		o.put("autoSync", autoSync)
-		o.put("sync", JSONObject().put("granted", syncGranted).put("app", syncApp ?: JSONObject.NULL).put("position", syncHasPosition))
+		val ss = org.json.JSONArray()
+		sessions.forEach { ss.put(it) }
+		o.put("sync", JSONObject().put("granted", syncGranted).put("app", syncApp ?: JSONObject.NULL)
+			.put("position", syncHasPosition).put("sessions", ss))
 		if(p == null) return o
 		val t = mediaTime()
 		val cs = cues
 		o.put("path", p).put("title", title).put("mode", mode)
 			.put("running", if(mode == "player") playerPlaying else running)
-			.put("time", t).put("offset", offset)
-			.put("index", Subs.indexAt(cs, t - offset)).put("count", cs.size)
+			.put("time", t).put("offset", offset).put("scale", scale).put("anchors", anchorCount())
+			.put("index", Subs.indexAt(cs, subtitleTime())).put("count", cs.size)
 			.put("end", cs.lastOrNull()?.end ?: 0L).put("text", caption()).put("hidden", hidden)
 		return o
 	}
