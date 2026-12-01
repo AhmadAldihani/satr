@@ -12,6 +12,8 @@ adb install -r satr-tv.apk || exit 1
 adb shell appops set com.satr.tv SYSTEM_ALERT_WINDOW allow
 adb shell cmd notification allow_listener com.satr.tv/com.satr.tv.MediaListener
 adb shell pm grant com.satr.tv android.permission.POST_NOTIFICATIONS
+adb shell pm grant com.satr.tv android.permission.RECORD_AUDIO
+adb shell appops set com.satr.tv PROJECT_MEDIA allow
 adb logcat -c
 adb forward tcp:8765 tcp:8765
 adb shell am start -W -n com.satr.tv/.MainActivity
