@@ -1,0 +1,121 @@
+# سطر (Satr) — builds the TV app, tests it on an Android emulator (1920x1080, English + Arabic),
+# and publishes it as a GitHub Release:
+#   satr-tv.apk       -> the TV (install with Downloader; updates itself after that)
+#   satr-setup.zip    -> Windows tool that turns on the two TV permissions with adb
+#   version.json      -> what the app checks to update itself
+#   *.png             -> screenshots from the test TV
+name: Build Satr
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  VERSION_CODE: ${{ github.run_number }}
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+
+jobs:
+  tv:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+
+      - name: Arabic fonts (Cairo, Tajawal)
+        run: bash tools/fonts.sh
+
+      - name: Build and unit tests
+        run: gradle -p tv-app --no-daemon testDebugUnitTest assembleDebug -PversionCode=$VERSION_CODE
+
+      - name: Unit test report
+        if: always()
+        run: |
+          for f in tv-app/app/build/test-results/testDebugUnitTest/*.xml; do
+            grep -o 'testsuite name="[^"]*" tests="[0-9]*" skipped="[0-9]*" failures="[0-9]*" errors="[0-9]*"' "$f" || true
+          done
+
+      - run: cp tv-app/app/build/outputs/apk/debug/app-debug.apk satr-tv.apk
+
+      - name: Test video + tools for the emulator test
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null
+          mkdir -p media
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=frequency=330 -t 40 -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest media/test.mp4
+          pip install -q pillow
+          nohup python3 -m http.server 8000 --directory media > /dev/null 2>&1 &
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test on an Android emulator (TV-sized screen, English then Arabic)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: bash tools/emu.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv
+          path: |
+            satr-tv.apk
+            *.png
+            logcat.txt
+
+  setup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Windows setup tool (adb + satr-setup.bat)
+        run: |
+          curl -fsSL -o pt.zip https://dl.google.com/android/repository/platform-tools-latest-windows.zip
+          unzip -q pt.zip
+          mkdir -p out/satr-setup/adb
+          cp platform-tools/adb.exe platform-tools/AdbWinApi.dll platform-tools/AdbWinUsbApi.dll out/satr-setup/adb/
+          cp platform-tools/NOTICE.txt out/satr-setup/adb/ 2>/dev/null || true
+          sed 's/$/\r/' setup/satr-setup.bat > out/satr-setup/satr-setup.bat
+          cd out && zip -qr ../satr-setup.zip satr-setup
+      - uses: actions/upload-artifact@v4
+        with: { name: setup, path: satr-setup.zip }
+
+  release:
+    needs: [tv, setup]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+      - name: Version file for the auto-updater
+        run: |
+          echo "{\"tv\": $VERSION_CODE}" > version.json
+          cat version.json
+          ls -R
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: satr-${{ github.run_number }}
+          name: سطر ${{ github.run_number }}
+          body: |
+            التلفزيون (اكتبه في Downloader): https://github.com/${{ github.repository }}/releases/latest/download/satr-tv.apk
+            أداة تفعيل الأذونات (ويندوز): https://github.com/${{ github.repository }}/releases/latest/download/satr-setup.zip
+            التطبيق يحدّث نفسه تلقائياً من هالإصدار وطالع.
+          files: |
+            tv/satr-tv.apk
+            setup/satr-setup.zip
+            version.json
+            tv/*.png
+          make_latest: true
