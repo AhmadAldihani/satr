@@ -75,7 +75,7 @@ object Core
 		badTries = 0
 		val bytes = ByteArray(16)
 		rnd.nextBytes(bytes)
-		val t = bytes.joinToString("") { "%02x".format(it) }
+		val t = bytes.joinToString("") { "%02x".format(java.util.Locale.ROOT, it) }
 		synchronized(tokens) {
 			tokens.add(t)
 			f("tokens.txt").writeText(tokens.joinToString("\n"))
