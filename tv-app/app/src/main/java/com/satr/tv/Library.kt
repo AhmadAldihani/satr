@@ -13,7 +13,7 @@ class Library(val root: File)
 {
 	data class FolderInfo(val name: String, val path: String, val count: Int)
 	data class FileInfo(val name: String, val path: String, val size: Long, val cues: Int,
-		val pos: Long, val offset: Long, val last: Long)
+		val pos: Long, val offset: Long, val last: Long, val scale: Double = 1.0)
 	data class Listing(val path: String, val folders: List<FolderInfo>, val files: List<FileInfo>)
 	data class Saved(val path: String, val cues: Int, val encoding: String)
 
@@ -111,7 +111,8 @@ class Library(val root: File)
 	{
 		val o = m(path)
 		return FileInfo(f.name.removeSuffix(".srt").removeSuffix(".SRT"), path, f.length(),
-			o?.optInt("n", -1) ?: -1, o?.optLong("pos", 0) ?: 0, o?.optLong("off", 0) ?: 0, o?.optLong("last", 0) ?: 0)
+			o?.optInt("n", -1) ?: -1, o?.optLong("pos", 0) ?: 0, o?.optLong("off", 0) ?: 0, o?.optLong("last", 0) ?: 0,
+			o?.optDouble("sc", 1.0) ?: 1.0)
 	}
 
 	// ---------- reading ----------
@@ -239,10 +240,11 @@ class Library(val root: File)
 	}
 
 	/** Remembers where you are in a film and its timing offset. */
-	fun progress(path: String, pos: Long, offset: Long, touch: Boolean) = synchronized(lock) {
+	fun progress(path: String, pos: Long, offset: Long, touch: Boolean, scale: Double? = null) = synchronized(lock) {
 		val p = norm(path)
 		if(!isSub(file(p))) return@synchronized
 		val o = mOrNew(p).put("pos", pos).put("off", offset)
+		if(scale != null) o.put("sc", scale)
 		if(touch) o.put("last", System.currentTimeMillis())
 		saveMeta()
 	}
