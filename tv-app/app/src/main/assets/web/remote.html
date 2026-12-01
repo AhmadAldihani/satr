@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121317">
+<title>سطر — الريموت</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+.wrap{max-width:620px}
+.now{display:grid;gap:4px}
+.title{font-size:20px;font-weight:900;overflow-wrap:anywhere}
+.status{font-size:14px;color:var(--mute)}
+.status .on{color:var(--good)}
+.time{font-size:clamp(40px,13vw,64px);font-weight:900;line-height:1;direction:ltr;text-align:center;font-variant-numeric:tabular-nums;margin:14px 0 6px}
+.line{min-height:4.2em;display:grid;place-items:center;text-align:center;background:#000;border-radius:14px;padding:10px 14px;font-weight:700;font-size:19px;white-space:pre-line;unicode-bidi:plaintext;text-shadow:0 1px 3px #000}
+.line.dim{color:#666;font-weight:500}
+.big{width:100%;min-height:72px;font-size:24px;border-radius:18px;margin-top:12px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid2 .btn{min-height:64px;font-size:19px;border-radius:16px;flex-direction:column;gap:0;line-height:1.25}
+.grid2 .btn small{font-weight:500;color:var(--mute);font-size:13px}
+.off{text-align:center;font-weight:900;font-size:20px;margin:10px 0 0}
+.lines{max-height:46vh;overflow:auto;margin-top:10px;position:relative;border-top:1px solid var(--line)}
+.lines button{display:grid;grid-template-columns:4.8em 1fr;gap:10px;width:100%;text-align:start;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 4px;cursor:pointer;min-height:44px}
+.lines button.act{background:var(--red2);box-shadow:inset -4px 0 0 var(--red)}
+.lines time{color:var(--mute);direction:ltr;text-align:right;font-size:13px;padding-top:2px;font-variant-numeric:tabular-nums}
+.lines span{white-space:pre-line;unicode-bidi:plaintext}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px}
+.switch input{width:52px;height:30px;accent-color:var(--red)}
+#goForm .btn,#urlForm .btn{flex:none;white-space:nowrap}
+details summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/">سطر</a>
+  <nav class="tabs">
+    <a href="/">المكتبة</a>
+    <a href="/#style">شكل الترجمة</a>
+    <a href="/remote" class="on">الريموت</a>
+  </nav>
+</div></header>
+
+<main class="wrap" hidden>
+  <section id="idle" hidden>
+    <h1>ما فيه ترجمة شغّالة</h1>
+    <p class="mute">اختر فلم من آخر اللي شغّلته، أو روح للمكتبة.</p>
+    <div id="recent" class="grid" style="display:grid;gap:8px"></div>
+    <a class="btn main" href="/" style="margin-top:12px;width:100%">افتح المكتبة</a>
+  </section>
+
+  <section id="live" hidden>
+    <div class="card now" style="margin-top:6px">
+      <div class="title" id="title"></div>
+      <div class="status" id="status"></div>
+      <div class="time" id="time">0:00:00</div>
+      <div class="line" id="line"></div>
+      <button class="btn main big" id="play">تشغيل</button>
+      <p class="small mute" id="playHint" style="margin:8px 0 0;text-align:center"></p>
+    </div>
+
+    <div class="card">
+      <h2>تزامن الترجمة مع الكلام</h2>
+      <div class="grid2">
+        <button class="btn" data-shift="-500">قدّم ½ ثانية<small>الترجمة متأخرة شوي</small></button>
+        <button class="btn" data-shift="500">أخّر ½ ثانية<small>الترجمة مستعجلة شوي</small></button>
+        <button class="btn" data-shift="-5000">قدّم ٥ ثواني<small>متأخرة واجد</small></button>
+        <button class="btn" data-shift="5000">أخّر ٥ ثواني<small>مستعجلة واجد</small></button>
+      </div>
+      <p class="off" id="off"></p>
+      <div class="row" style="justify-content:center"><button class="btn ghost" id="zero">صفّر فرق التوقيت</button></div>
+    </div>
+
+    <div class="card" id="clockCard">
+      <h2>وقت الفلم</h2>
+      <div class="grid2">
+        <button class="btn" data-nudge="-10000">−١٠ ثواني</button>
+        <button class="btn" data-nudge="10000">+١٠ ثواني</button>
+      </div>
+      <form class="row" id="goForm" style="margin-top:10px;flex-wrap:nowrap">
+        <input type="text" id="goTo" inputmode="numeric" placeholder="مثال 1:12:30" class="ltr" aria-label="الوقت">
+        <button class="btn">روح للوقت</button>
+      </form>
+      <p class="small mute" id="clockHint" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>قفز لجملة</h2>
+      <p class="small mute" style="margin:0">اضغط على الجملة لما تسمعها في الفلم، وتمشي الترجمة من عندها.</p>
+      <input type="search" id="q" placeholder="دوّر على كلمة…" style="margin-top:10px" aria-label="بحث في الجمل">
+      <div class="lines" id="lines"></div>
+    </div>
+
+    <div class="card">
+      <label class="switch"><span><b>التزامن التلقائي</b><br><span class="small mute" id="syncInfo"></span></span><input type="checkbox" id="autosync"></label>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="hide">إخفاء الترجمة</button>
+        <button class="btn" id="test">جملة تجربة</button>
+        <button class="btn danger" id="stop">إيقاف الترجمة</button>
+      </div>
+      <details style="margin-top:10px"><summary>شغّل رابط فيديو داخل سطر (المشغّل الداخلي)</summary>
+        <form class="row" id="urlForm" style="flex-wrap:nowrap;margin-top:6px">
+          <input type="url" id="url" placeholder="https://…/film.mp4" class="ltr" aria-label="رابط الفيديو">
+          <button class="btn">شغّل</button>
+        </form>
+        <p class="small mute">يشتغل على التلفزيون مع نفس ملف الترجمة، والتزامن يكون تلقائي ١٠٠٪.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<script src="/common.js"></script>
+<script>
+{
+let st = null, at = 0, linesFor = '', lines = [], lastIdx = -2, busy = false;
+
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(12); } catch (e) {} };
+
+async function cmd(o) {
+  buzz();
+  try { st = await api('cmd', { json: o }); at = performance.now(); draw(); }
+  catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+function nowTime() {
+  if (!st || !st.active) return 0;
+  return st.running ? st.time + (performance.now() - at) : st.time;
+}
+
+async function loadLines() {
+  if (!st || !st.path || linesFor === st.path) return;
+  linesFor = st.path;
+  try { const j = await api('file?path=' + encodeURIComponent(st.path)); lines = j.lines; renderLines(); } catch (e) { lines = []; }
+}
+
+function renderLines() {
+  const q = $('#q').value.trim();
+  const box = $('#lines'); box.innerHTML = '';
+  const frag = document.createDocumentFragment();
+  lines.forEach(([s, e, t], i) => {
+    if (q && !t.includes(q)) return;
+    const b = document.createElement('button'); b.dataset.i = i;
+    b.innerHTML = '<time></time><span></span>';
+    b.firstChild.textContent = clock(s + (st ? st.offset : 0));
+    b.lastChild.textContent = t;
+    frag.append(b);
+  });
+  box.append(frag);
+  lastIdx = -2;
+}
+
+function draw() {
+  if (!st) return;
+  $('#idle').hidden = st.active; $('#live').hidden = !st.active;
+  if (!st.active) { loadRecent(); return; }
+  loadLines();
+  $('#title').textContent = st.title;
+  const player = st.mode === 'player';
+  const s = st.sync || {};
+  let status = player ? 'المشغّل الداخلي · التزامن تلقائي ١٠٠٪' : 'فوق تطبيق ثاني';
+  if (!player) {
+    if (st.autoSync && s.granted && s.app) status += ` · <span class="on">متزامن مع ${esc(s.app)}${s.position ? '' : ' (تشغيل/إيقاف فقط)'}</span>`;
+    else if (st.autoSync && s.granted) status += ' · التزامن التلقائي ينتظر يبدأ الفلم';
+    else status += ' · التزامن يدوي';
+  }
+  if (!st.overlayPermission && !player) status += ' · <span style="color:var(--bad)">إذن العرض فوق التطبيقات مو مفعّل</span>';
+  $('#status').innerHTML = status;
+  $('#play').textContent = st.running ? 'إيقاف مؤقت' : 'تشغيل';
+  const following = !player && st.autoSync && s.granted && s.app;
+  $('#playHint').textContent = player ? '' : following ? 'الترجمة توقف وتمشي مع الفلم لحالها' : 'اضغط «تشغيل» في نفس لحظة بداية الفلم، ووقّفها لما توقّف الفلم';
+  $('#clockHint').textContent = following && s.position ? `الوقت ياخذه سطر من ${s.app} مباشرة، فاستخدم أزرار التزامن فوق بدل هذي` : '';
+  const off = st.offset;
+  $('#off').textContent = off === 0 ? 'فرق التوقيت: صفر' : off < 0 ? `الترجمة مقدّمة ${(-off / 1000).toFixed(1)} ث` : `الترجمة مأخّرة ${(off / 1000).toFixed(1)} ث`;
+  $('#autosync').checked = !!st.autoSync;
+  $('#syncInfo').textContent = !s.granted ? 'مو مفعّل في التلفزيون (يحتاج أمر adb مرة وحدة)' : 'الترجمة تمشي وتوقف مع نتفلكس وغيره لحالها';
+  $('#hide').textContent = st.hidden ? 'إظهار الترجمة' : 'إخفاء الترجمة';
+  tick();
+}
+
+function tick() {
+  if (!st || !st.active) return;
+  const t = nowTime();
+  $('#time').textContent = clock(t);
+  const sub = t - st.offset;
+  const cur = lines.filter(([s, e]) => s <= sub && e > sub).map(l => l[2]).join('\n');
+  const line = $('#line');
+  const text = lines.length ? cur : (st.text || '');
+  line.textContent = text || '…';
+  line.classList.toggle('dim', !text);
+  // highlight current line in the list
+  let idx = -1;
+  for (let lo = 0, hi = lines.length - 1; lo <= hi;) { const m = (lo + hi) >> 1; if (lines[m][0] <= sub) { idx = m; lo = m + 1; } else hi = m - 1; }
+  if (idx !== lastIdx) {
+    lastIdx = idx;
+    $$('#lines .act').forEach(b => b.classList.remove('act'));
+    const el = $(`#lines [data-i="${idx}"]`);
+    if (el) {
+      el.classList.add('act');
+      const box = $('#lines');
+      if (el.offsetTop < box.scrollTop || el.offsetTop > box.scrollTop + box.clientHeight - 60) box.scrollTop = el.offsetTop - box.clientHeight / 3;
+    }
+  }
+}
+
+async function loadRecent() {
+  const box = $('#recent');
+  if (box.dataset.done) return;
+  box.dataset.done = '1';
+  try {
+    const r = await api('recent');
+    box.innerHTML = r.files.length ? '' : '<p class="mute">ما شغّلت شي للحين.</p>';
+    for (const f of r.files) {
+      const b = document.createElement('button'); b.className = 'btn'; b.style.justifyContent = 'flex-start';
+      b.textContent = f.name + (f.pos > 5000 ? '  ·  كمّل من ' + clock(f.pos) : '');
+      b.onclick = () => cmd({ cmd: 'start', path: f.path, resume: f.pos > 5000 });
+      box.append(b);
+    }
+  } catch (e) { delete box.dataset.done; }
+}
+
+async function poll() {
+  if (busy || document.hidden) return;
+  busy = true;
+  try { st = await api('state'); at = performance.now(); draw(); }
+  catch (e) { if (!(e instanceof NeedPair)) $('#status') && ($('#status').textContent = e.message); }
+  finally { busy = false; }
+}
+
+$('#play').onclick = () => cmd({ cmd: 'toggle' });
+$$('[data-shift]').forEach(b => b.onclick = () => { cmd({ cmd: 'shift', d: Number(b.dataset.shift) }).then(renderLines); });
+$('#zero').onclick = () => cmd({ cmd: 'offset', v: 0 }).then(renderLines);
+$$('[data-nudge]').forEach(b => b.onclick = () => cmd({ cmd: 'nudge', d: Number(b.dataset.nudge) }));
+$('#goForm').onsubmit = e => { e.preventDefault(); const t = parseClock($('#goTo').value); if (t == null) { toast('اكتب الوقت كذا: 1:12:30', true); return; } cmd({ cmd: 'seek', t }); };
+$('#lines').onclick = e => { const b = e.target.closest('button'); if (b) cmd({ cmd: 'jump', i: Number(b.dataset.i) }).then(() => { if (st && !st.running && st.mode !== 'player') cmd({ cmd: 'play' }); }); };
+$('#q').oninput = renderLines;
+$('#autosync').onchange = e => cmd({ cmd: 'autosync', v: e.target.checked });
+$('#hide').onclick = () => cmd({ cmd: 'hide', v: !(st && st.hidden) });
+$('#test').onclick = () => { cmd({ cmd: 'test' }); toast('شوف التلفزيون'); };
+$('#stop').onclick = () => cmd({ cmd: 'stop' });
+$('#urlForm').onsubmit = e => { e.preventDefault(); const url = $('#url').value.trim(); if (!st || !st.path) return; cmd({ cmd: 'playUrl', url, path: st.path }); toast('يفتح الفيديو على التلفزيون…'); };
+
+ensurePaired().then(() => {
+  $('main').hidden = false;
+  poll();
+  setInterval(poll, 700);
+  setInterval(tick, 200);
+  document.addEventListener('visibilitychange', poll);
+});
+}
+</script>
+</body>
+</html>

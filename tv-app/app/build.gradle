@@ -1,0 +1,73 @@
+// سطر (Satr) — Arabic subtitles over any app on Android TV / Google TV.
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+// CI passes -PversionCode=<run number> so every build is newer than the last (needed for auto-update).
+def satrVersion = Integer.parseInt((project.findProperty('versionCode') ?: '1').toString())
+
+android {
+    namespace 'com.satr.tv'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.satr.tv'
+        minSdk 26
+        targetSdk 34
+        versionCode satrVersion
+        versionName "1.${satrVersion}"
+    }
+
+    // Lesson 4: one fixed signing key for every build, so updates always install over the old app.
+    signingConfigs {
+        satr {
+            storeFile rootProject.file('../signing.keystore')
+            storePassword 'satr-key-2026'
+            keyAlias 'satr'
+            keyPassword 'satr-key-2026'
+        }
+    }
+
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.satr
+        }
+        release {
+            signingConfig signingConfigs.satr
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+    buildFeatures {
+        buildConfig true
+    }
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    implementation 'com.google.zxing:core:3.5.3'
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-ui:1.4.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+tasks.withType(Test).configureEach {
+    jvmArgs '-Dfile.encoding=UTF-8', '-Dsun.jnu.encoding=UTF-8'
+    testLogging { events 'failed'; exceptionFormat 'full' }
+}

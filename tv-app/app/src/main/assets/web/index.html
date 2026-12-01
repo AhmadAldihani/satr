@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#121317">
+<title>سطر — مكتبة الترجمات</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+@font-face{font-family:Tajawal;src:url(/fonts/Tajawal-Medium.ttf) format("truetype");font-weight:500;font-display:swap}
+@font-face{font-family:Tajawal;src:url(/fonts/Tajawal-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-weight:700;margin:6px 0 2px}
+.crumbs button{background:none;border:0;color:var(--mute);cursor:pointer;padding:6px 4px;min-height:40px;font-weight:700}
+.crumbs button:last-child{color:var(--ink)}
+.crumbs span{color:var(--mute)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:10px}
+@media(max-width:560px){.tools{grid-template-columns:1fr 1fr}.tools input{grid-column:1/-1}}
+.drop{margin-top:12px;border:2px dashed var(--line);border-radius:16px;padding:18px;text-align:center;color:var(--mute);transition:border-color .2s,background .2s}
+.drop.over{border-color:var(--red);background:var(--red2);color:var(--ink)}
+.up{display:flex;gap:10px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.up b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up .ok{color:var(--good)}.up .no{color:var(--bad)}
+.items{list-style:none;margin:12px 0 0;padding:0}
+.item{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);background:var(--card);border-radius:14px;margin-bottom:8px}
+.item .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--mute)}
+.item.folder .ic{background:var(--red2);color:var(--red)}
+.item .nm{font-weight:700;overflow-wrap:anywhere;cursor:pointer;background:none;border:0;padding:0;text-align:start}
+.item .meta{color:var(--mute);font-size:13px}
+.item .acts{display:flex;gap:6px}
+.more{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.sec{font-size:15px;color:var(--mute);margin:18px 2px 6px;font-weight:700}
+.recent{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+.recent button{flex:none;scroll-snap-align:start;max-width:240px;text-align:start;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* style editor */
+.styleGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:760px){.styleGrid{grid-template-columns:1fr}.tvWrap{position:sticky;top:64px;z-index:5}}
+.tv{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:6px solid #000;box-shadow:0 18px 40px -16px #000;
+  background:radial-gradient(120% 80% at 70% 20%,#f2a65a 0,#c0574d 32%,#3b2a4f 62%,#14121c 100%)}
+.tv::before{content:"";position:absolute;inset:auto 0 0 0;height:46%;background:
+  linear-gradient(transparent 0 30%,#0d0c12 30%) 0 0/9% 100%,linear-gradient(transparent 0 55%,#0b0a10 55%) 4% 0/7% 100%,linear-gradient(transparent 0 15%,#100e16 15%) 2% 0/13% 100%;opacity:.95}
+.tv::after{content:"";position:absolute;left:58%;top:16%;width:12%;aspect-ratio:1;border-radius:50%;background:#ffd9a0;filter:blur(1px);box-shadow:0 0 60px 20px rgba(255,200,140,.35)}
+.cap{position:absolute;left:7%;right:7%;text-align:center;z-index:2;line-height:1.3;white-space:pre-line;unicode-bidi:plaintext}
+.cap span{display:inline;padding:.04em .3em;border-radius:.22em;-webkit-box-decoration-break:clone;box-decoration-break:clone;paint-order:stroke fill}
+.ctl{display:grid;gap:14px}
+.ctl label.f{display:grid;gap:4px;color:var(--mute);font-size:15px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--card2);border-radius:10px;min-height:42px;padding:4px 14px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.sw{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sw button{width:40px;height:40px;border-radius:50%;border:2px solid var(--line);cursor:pointer}
+.sw button[aria-pressed=true]{outline:3px solid var(--red);outline-offset:2px}
+.prev{max-height:55vh;overflow:auto;margin:10px 0}
+.prev div{display:grid;grid-template-columns:5.5em 1fr;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.prev time{color:var(--mute);direction:ltr;text-align:right;font-size:14px}
+.prev span{white-space:pre-line;unicode-bidi:plaintext}
+.pick{max-height:50vh;overflow:auto;margin:10px 0;display:grid;gap:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <a class="logo" href="/">سطر</a>
+  <nav class="tabs">
+    <a href="#" id="tabLib" class="on">المكتبة</a>
+    <a href="#style" id="tabStyle">شكل الترجمة</a>
+    <a href="/remote">الريموت</a>
+  </nav>
+</div></header>
+
+<main class="wrap" hidden>
+  <section id="vLib">
+    <nav class="crumbs" id="crumbs" aria-label="المسار"></nav>
+    <div class="tools">
+      <input type="search" id="q" placeholder="دوّر على فلم أو مسلسل…" aria-label="بحث">
+      <button class="btn" id="newFolder">مجلد جديد</button>
+      <label class="btn main" for="files">رفع ترجمات<input type="file" id="files" multiple accept=".srt,.vtt,.ass,.ssa,.txt" hidden></label>
+    </div>
+    <div class="drop" id="drop">اسحب ملفات الترجمة هنا (SRT أو VTT أو ASS)، تقدر ترفع أكثر من ملف مرة وحدة</div>
+    <div id="uploads"></div>
+    <div id="recentBox"></div>
+    <ul class="items" id="list"></ul>
+  </section>
+
+  <section id="vStyle" hidden>
+    <h1>شكل الترجمة</h1>
+    <p class="mute">أي تغيير ينحفظ ويطلع على التلفزيون على طول.</p>
+    <div class="styleGrid">
+      <div class="tvWrap">
+        <div class="tv" id="tv"><div class="cap" id="cap"></div></div>
+        <div class="row" style="margin-top:10px">
+          <button class="btn" id="testTv">جرّب على التلفزيون</button>
+          <button class="btn ghost" id="resetStyle">رجّع الإعدادات الأصلية</button>
+        </div>
+      </div>
+      <div class="ctl card" style="margin-top:0">
+        <div><div class="mute small">الخط</div><div class="seg" data-k="font">
+          <button data-v="cairo">Cairo</button><button data-v="tajawal">Tajawal</button><button data-v="system">خط التلفزيون</button></div></div>
+        <label class="f"><span>الحجم: <b id="sizeV"></b></span><input type="range" data-k="size" min="2" max="12" step="0.2"></label>
+        <div><div class="mute small">لون الكلام</div><div class="sw" data-color="color">
+          <button style="background:#FFFFFF" data-v="#FFFFFF" aria-label="أبيض"></button>
+          <button style="background:#FFE14A" data-v="#FFE14A" aria-label="أصفر"></button>
+          <button style="background:#9FF2FF" data-v="#9FF2FF" aria-label="سماوي"></button>
+          <button style="background:#B6FF9F" data-v="#B6FF9F" aria-label="أخضر فاتح"></button>
+          <input type="color" data-k="color" aria-label="لون مخصص"></div></div>
+        <label class="row" style="gap:10px"><input type="checkbox" data-k="bold" style="width:22px;height:22px;accent-color:var(--red)"> خط عريض</label>
+        <div><div class="mute small">الخلفية</div><div class="seg" data-k="bg">
+          <button data-v="none">بدون</button><button data-v="shadow">ظل</button><button data-v="box">مربع</button></div></div>
+        <div id="boxOpts" class="row" style="gap:12px">
+          <input type="color" data-k="bgColor" aria-label="لون المربع">
+          <label class="f" style="flex:1"><span>شفافية المربع: <b id="opV"></b></span><input type="range" data-k="bgOpacity" min="0" max="1" step="0.05"></label>
+        </div>
+        <label class="row" style="gap:10px"><input type="checkbox" data-k="outline" style="width:22px;height:22px;accent-color:var(--red)"> حدود حول الحروف</label>
+        <div id="outOpts" class="row" style="gap:12px">
+          <input type="color" data-k="outlineColor" aria-label="لون الحدود">
+          <label class="f" style="flex:1"><span>سماكة الحدود: <b id="owV"></b></span><input type="range" data-k="outlineWidth" min="0" max="8" step="0.5"></label>
+        </div>
+        <div><div class="mute small">المكان</div><div class="seg" data-k="position">
+          <button data-v="bottom">تحت</button><button data-v="top">فوق</button></div></div>
+        <label class="f"><span>البعد عن حافة الشاشة: <b id="mV"></b></span><input type="range" data-k="margin" min="0" max="45" step="1"></label>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg"><form method="dialog" id="dlgForm">
+  <h2 id="dlgTitle"></h2><div id="dlgBody"></div>
+  <div class="row" style="margin-top:14px;justify-content:flex-start" id="dlgBtns"></div>
+</form></dialog>
+
+<script src="/common.js"></script>
+<script>
+{
+let cwd = '';
+let listing = null;
+let style = null;
+const DEF = { font: 'cairo', bold: true, size: 5.2, color: '#FFFFFF', bg: 'shadow', bgColor: '#000000', bgOpacity: 0.65, outline: true, outlineColor: '#000000', outlineWidth: 3, position: 'bottom', margin: 7 };
+
+const ICON_FOLDER = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICON_FILE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm2 9v2h9v-2H5zm11 0v2h3v-2h-3zM8 11v2h11v-2H8z"/></svg>';
+
+// ---------- small dialog helper (no browser prompt/confirm) ----------
+function dialog({ title, html = '', buttons, init }) {
+  return new Promise(res => {
+    const d = $('#dlg');
+    $('#dlgTitle').textContent = title;
+    $('#dlgBody').innerHTML = html;
+    const b = $('#dlgBtns'); b.innerHTML = '';
+    for (const [label, val, cls] of buttons) {
+      const x = document.createElement('button');
+      x.className = 'btn ' + (cls || ''); x.textContent = label; x.value = val;
+      b.append(x);
+    }
+    d.onclose = () => res(d.returnValue);
+    d.returnValue = '';
+    d.showModal();
+    init && init(d);
+  });
+}
+async function ask(title, value = '', okLabel = 'حفظ') {
+  let v = null;
+  const r = await dialog({ title, html: `<input type="text" id="askIn" value="${esc(value)}">`,
+    buttons: [[okLabel, 'ok', 'main'], ['إلغاء', '']],
+    init: d => { const i = $('#askIn'); i.focus(); i.select(); i.oninput = () => v = i.value; v = i.value;
+      i.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.close('ok'); } }; } });
+  return r === 'ok' && v && v.trim() ? v.trim() : null;
+}
+
+// ---------- library ----------
+function crumbs() {
+  const parts = cwd ? cwd.split('/') : [];
+  const c = $('#crumbs'); c.innerHTML = '';
+  const add = (label, path) => { const b = document.createElement('button'); b.textContent = label; b.onclick = () => openDir(path); c.append(b); };
+  add('المكتبة', '');
+  parts.forEach((p, i) => { const s = document.createElement('span'); s.textContent = '›'; c.append(s); add(p, parts.slice(0, i + 1).join('/')); });
+}
+
+async function openDir(path) {
+  cwd = path; $('#q').value = '';
+  crumbs();
+  try { listing = await api('list?path=' + encodeURIComponent(path)); render(); }
+  catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+  if (!path) loadRecent(); else $('#recentBox').innerHTML = '';
+}
+
+async function loadRecent() {
+  try {
+    const r = await api('recent');
+    const box = $('#recentBox');
+    if (!r.files.length || cwd) { box.innerHTML = ''; return; }
+    box.innerHTML = '<div class="sec">آخر ما شغّلت</div><div class="recent"></div>';
+    for (const f of r.files) {
+      const b = document.createElement('button'); b.className = 'btn';
+      b.textContent = f.name + (f.pos > 5000 ? '  ·  ' + clock(f.pos) : '');
+      b.onclick = () => play(f);
+      $('.recent', box).append(b);
+    }
+  } catch (e) {}
+}
+
+function metaLine(f, withPath) {
+  const bits = [];
+  if (f.cues > 0) bits.push(f.cues + ' جملة');
+  if (f.pos > 5000) bits.push('وقفت عند ' + clock(f.pos));
+  if (f.offset) bits.push('فرق التوقيت ' + (f.offset / 1000).toFixed(1) + ' ث');
+  if (withPath && f.path.includes('/')) bits.push(f.path.split('/').slice(0, -1).join(' › '));
+  return bits.join('  ·  ');
+}
+
+function render(searchResults) {
+  const ul = $('#list'); ul.innerHTML = '';
+  const folders = searchResults ? [] : listing.folders;
+  const files = searchResults || listing.files;
+  if (!folders.length && !files.length) {
+    ul.innerHTML = `<li class="empty">${searchResults ? 'ما لقيت شي بهالاسم' : 'المجلد فاضي. ارفع ملفات الترجمة أو سوّ مجلد جديد.'}</li>`;
+    return;
+  }
+  for (const d of folders) {
+    const li = document.createElement('li'); li.className = 'item folder';
+    li.innerHTML = `<span class="ic">${ICON_FOLDER}</span><div><button class="nm"></button><div class="meta">${d.count} عنصر</div></div>
+      <div class="acts"><button class="btn ghost more-btn" aria-label="خيارات">⋯</button></div>`;
+    $('.nm', li).textContent = d.name;
+    $('.nm', li).onclick = () => openDir(d.path);
+    $('.more-btn', li).onclick = () => toggleMore(li, d, true);
+    ul.append(li);
+  }
+  for (const f of files) {
+    const li = document.createElement('li'); li.className = 'item';
+    li.innerHTML = `<span class="ic">${ICON_FILE}</span><div><button class="nm"></button><div class="meta"></div></div>
+      <div class="acts"><button class="btn main play">شغّل</button><button class="btn ghost more-btn" aria-label="خيارات">⋯</button></div>`;
+    $('.nm', li).textContent = f.name;
+    $('.meta', li).textContent = metaLine(f, !!searchResults);
+    $('.nm', li).onclick = () => preview(f);
+    $('.play', li).onclick = () => play(f);
+    $('.more-btn', li).onclick = () => toggleMore(li, f, false);
+    ul.append(li);
+  }
+}
+
+function toggleMore(li, it, isFolder) {
+  const open = $('.more', li);
+  if (open) { open.remove(); return; }
+  const m = document.createElement('div'); m.className = 'more';
+  const acts = isFolder ? [] : [['معاينة', () => preview(it)]];
+  acts.push(['إعادة تسمية', () => rename(it)], ['نقل', () => move(it)], ['حذف', () => del(it, isFolder), 'danger']);
+  for (const [label, fn, cls] of acts) { const b = document.createElement('button'); b.className = 'btn ' + (cls || ''); b.textContent = label; b.onclick = fn; m.append(b); }
+  li.append(m);
+}
+
+const refresh = () => $('#q').value.trim() ? search() : openDir(cwd);
+
+async function rename(it) {
+  const n = await ask('الاسم الجديد', it.name);
+  if (!n) return;
+  try { await api('rename', { json: { path: it.path, name: n } }); toast('تم تغيير الاسم'); refresh(); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function del(it, isFolder) {
+  const r = await dialog({ title: 'متأكد تبي تحذف؟', html: `<p><b>${esc(it.name)}</b>${isFolder ? '<br><span class="mute">بينحذف المجلد وكل اللي داخله.</span>' : ''}</p><p class="mute small">ما تقدر ترجعه بعد الحذف.</p>`,
+    buttons: [['حذف', 'ok', 'main'], ['إلغاء', '']] });
+  if (r !== 'ok') return;
+  try { await api('delete', { json: { path: it.path } }); toast('انحذف'); refresh(); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function move(it) {
+  let at = '';
+  const draw = async () => {
+    const box = $('#pick'); if (!box) return;
+    const l = await api('list?path=' + encodeURIComponent(at));
+    $('#pickAt').textContent = at ? 'المكتبة › ' + at.split('/').join(' › ') : 'المكتبة';
+    box.innerHTML = '';
+    if (at) { const up = document.createElement('button'); up.type = 'button'; up.className = 'btn ghost'; up.textContent = '↑ رجوع'; up.onclick = () => { at = at.split('/').slice(0, -1).join('/'); draw(); }; box.append(up); }
+    for (const d of l.folders) {
+      if (d.path === it.path) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'btn'; b.style.justifyContent = 'flex-start';
+      b.textContent = '▸ ' + d.name; b.onclick = () => { at = d.path; draw(); }; box.append(b);
+    }
+    if (!l.folders.length) box.insertAdjacentHTML('beforeend', '<p class="mute small">ما فيه مجلدات هنا</p>');
+  };
+  const r = await dialog({ title: 'انقل «' + it.name + '» إلى…', html: '<p class="mute small" id="pickAt"></p><div class="pick" id="pick"></div>',
+    buttons: [['انقل هنا', 'ok', 'main'], ['إلغاء', '']], init: () => draw().catch(e => toast(e.message, true)) });
+  if (r !== 'ok') return;
+  try { await api('move', { json: { path: it.path, to: at } }); toast('انتقل'); refresh(); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function preview(f) {
+  try {
+    const j = await api('file?path=' + encodeURIComponent(f.path));
+    const rows = j.lines.slice(0, 600).map(([s, e, t]) => `<div><time>${clock(s)}</time><span>${esc(t)}</span></div>`).join('');
+    const r = await dialog({ title: f.name, html: `<p class="mute small">${j.lines.length} جملة · آخر جملة عند ${clock(j.lines.length ? j.lines[j.lines.length - 1][1] : 0)}</p><div class="prev">${rows}</div>${j.lines.length > 600 ? '<p class="mute small">…والباقي</p>' : ''}`,
+      buttons: [['شغّل على التلفزيون', 'play', 'main'], ['إغلاق', '']] });
+    if (r === 'play') play(f);
+  } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function play(f) {
+  let resume = false;
+  if (f.pos > 5000) {
+    const r = await dialog({ title: f.name, html: '<p>تبي تكمّل من حيث وقفت؟</p>',
+      buttons: [['كمّل من ' + clock(f.pos), 'resume', 'main'], ['من البداية', 'start'], ['إلغاء', '']] });
+    if (!r) return;
+    resume = r === 'resume';
+  }
+  try {
+    await api('cmd', { json: { cmd: 'start', path: f.path, resume } });
+    location.href = '/remote';
+  } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function newFolder() {
+  const n = await ask('اسم المجلد الجديد', '', 'إنشاء');
+  if (!n) return;
+  try { await api('mkdir', { json: { dir: cwd, name: n } }); toast('تم إنشاء المجلد'); openDir(cwd); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+let searchTimer;
+async function search() {
+  const q = $('#q').value.trim();
+  if (!q) { openDir(cwd); return; }
+  try { const r = await api('search?q=' + encodeURIComponent(q)); render(r.files); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+}
+
+async function upload(files) {
+  const box = $('#uploads');
+  const list = [...files].filter(f => /\.(srt|vtt|ass|ssa|txt)$/i.test(f.name));
+  if (!list.length) { toast('اختر ملفات ترجمة (SRT أو VTT أو ASS)', true); return; }
+  let done = 0;
+  for (const f of list) {
+    const row = document.createElement('div'); row.className = 'up';
+    row.innerHTML = '<b></b><span class="st mute">يرفع…</span>';
+    $('b', row).textContent = f.name;
+    box.prepend(row);
+    try {
+      const r = await api('upload?dir=' + encodeURIComponent(cwd) + '&name=' + encodeURIComponent(f.name), { body: f });
+      $('.st', row).className = 'st ok';
+      $('.st', row).textContent = `✓ ${r.cues} جملة · ${encLabel(r.encoding)}`;
+      done++;
+    } catch (e) {
+      $('.st', row).className = 'st no';
+      $('.st', row).textContent = '✗ ' + e.message;
+      if (e instanceof NeedPair) break;
+    }
+  }
+  if (done) { toast(done === 1 ? 'انرفع الملف' : `انرفعت ${done} ملفات`); openDir(cwd); }
+}
+
+// ---------- style ----------
+function paintPreview() {
+  if (!style) return;
+  const tv = $('#tv'), cap = $('#cap');
+  const h = tv.clientHeight;
+  const fam = style.font === 'tajawal' ? 'Tajawal' : style.font === 'system' ? 'sans-serif' : 'Cairo';
+  cap.style.fontFamily = fam + ',sans-serif';
+  cap.style.fontWeight = style.bold ? 700 : 500;
+  cap.style.fontSize = (h * style.size / 100) + 'px';
+  cap.style.color = style.color;
+  cap.style.top = cap.style.bottom = '';
+  cap.style[style.position === 'top' ? 'top' : 'bottom'] = style.margin + '%';
+  const px = h * style.size / 100;
+  const sw = style.outline ? (px * style.outlineWidth / 28) : 0;
+  const hex = style.bgColor.replace('#', '');
+  const rgb = [0, 2, 4].map(i => parseInt(hex.substr(i, 2), 16)).join(',');
+  cap.innerHTML = '<span>' + esc('ما راح أتركك هنا لحالك\nلازم نطلع قبل لا يطلع الفجر') + '</span>';
+  const sp = $('span', cap);
+  sp.style.webkitTextStroke = sw ? `${sw * 2}px ${style.outlineColor}` : '';
+  sp.style.textShadow = style.bg === 'shadow' ? `0 ${px * .05}px ${px * .14}px rgba(0,0,0,.9)` : 'none';
+  sp.style.background = style.bg === 'box' ? `rgba(${rgb},${style.bgOpacity})` : 'transparent';
+  // controls
+  for (const seg of $$('.seg[data-k]')) for (const b of $$('button', seg)) b.setAttribute('aria-pressed', String(style[seg.dataset.k]) === b.dataset.v);
+  for (const b of $$('.sw button')) b.setAttribute('aria-pressed', b.dataset.v.toUpperCase() === style.color.toUpperCase());
+  for (const i of $$('input[data-k]')) {
+    const v = style[i.dataset.k];
+    if (i.type === 'checkbox') i.checked = !!v; else if (document.activeElement !== i) i.value = v;
+  }
+  $('#sizeV').textContent = style.size.toFixed(1);
+  $('#opV').textContent = Math.round(style.bgOpacity * 100) + '%';
+  $('#owV').textContent = style.outlineWidth;
+  $('#mV').textContent = style.margin + '%';
+  $('#boxOpts').hidden = style.bg !== 'box';
+  $('#outOpts').hidden = !style.outline;
+}
+
+let saveTimer;
+function setStyle(k, v) {
+  style[k] = v;
+  paintPreview();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try { style = await api('style', { json: style }); paintPreview(); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); }
+  }, 350);
+}
+
+async function loadStyle() {
+  try { style = await api('style'); } catch (e) { style = { ...DEF }; }
+  paintPreview();
+}
+
+function showView() {
+  const isStyle = location.hash === '#style';
+  $('#vLib').hidden = isStyle; $('#vStyle').hidden = !isStyle;
+  $('#tabLib').classList.toggle('on', !isStyle); $('#tabStyle').classList.toggle('on', isStyle);
+  if (isStyle) { if (!style) loadStyle(); else paintPreview(); }
+}
+
+// ---------- wiring ----------
+$('#files').onchange = e => { upload(e.target.files); e.target.value = ''; };
+$('#newFolder').onclick = newFolder;
+$('#q').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); };
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => document.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => document.addEventListener(t, e => { if (t === 'dragleave' && e.relatedTarget) return; drop.classList.remove('over'); }));
+document.addEventListener('drop', e => { e.preventDefault(); if (e.dataTransfer?.files?.length) upload(e.dataTransfer.files); });
+drop.onclick = () => $('#files').click();
+for (const seg of $$('.seg[data-k]')) for (const b of $$('button', seg)) b.onclick = () => setStyle(seg.dataset.k, b.dataset.v);
+for (const b of $$('.sw button')) b.onclick = () => setStyle('color', b.dataset.v);
+for (const i of $$('input[data-k]')) i.addEventListener('input', () => setStyle(i.dataset.k, i.type === 'checkbox' ? i.checked : i.type === 'range' ? Number(i.value) : i.value.toUpperCase()));
+$('#testTv').onclick = async () => { try { await api('cmd', { json: { cmd: 'test' } }); toast('شوف التلفزيون: بتطلع جملة تجربة ٨ ثواني'); } catch (e) { if (!(e instanceof NeedPair)) toast(e.message, true); } };
+$('#resetStyle').onclick = () => { style = { ...DEF }; setStyle('size', DEF.size); };
+new ResizeObserver(paintPreview).observe($('#tv'));
+window.addEventListener('hashchange', showView);
+
+ensurePaired().then(() => {
+  $('main').hidden = false;
+  showView();
+  openDir('');
+});
+}
+</script>
+</body>
+</html>

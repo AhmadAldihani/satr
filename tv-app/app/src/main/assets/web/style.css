@@ -1,0 +1,42 @@
+/* سطر — shared look for the library and remote pages (served by the TV) */
+@font-face{font-family:Cairo;src:url(/fonts/Cairo.ttf) format("truetype");font-weight:200 1000;font-display:swap}
+:root{color-scheme:dark;--bg:#121317;--card:#1c1e25;--card2:#252831;--line:#30333d;--ink:#f2f2f4;--mute:#a3a6b0;--red:#d7263d;--red2:#3a1820;--good:#3ddc84;--bad:#ff6b6b}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Cairo,"Segoe UI",Tahoma,sans-serif;-webkit-text-size-adjust:100%}
+body{overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,input,select{font:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:980px;margin:0 auto;padding:14px max(3vw,12px) 40px}
+header.top{position:sticky;top:0;z-index:20;background:rgba(18,19,23,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .in{max-width:980px;margin:0 auto;padding:10px max(3vw,12px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{background:var(--red);color:#fff;font-weight:900;border-radius:12px;padding:2px 14px;font-size:22px;text-decoration:none}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-inline-start:auto}
+nav.tabs a,nav.tabs button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 16px;min-height:42px;text-decoration:none;cursor:pointer;font-weight:700;display:inline-flex;align-items:center}
+nav.tabs .on{background:var(--red);border-color:var(--red);color:#fff}
+h1{font-size:clamp(24px,5vw,34px);line-height:1.15;margin:10px 0 4px;font-weight:900}
+h2{font-size:19px;margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card2);border-radius:12px;min-height:44px;padding:6px 14px;cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:var(--red)}
+.btn.main{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--bad)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input[type=text],input[type=search],input[type=url],input[type=number],select{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;padding:6px 12px;font-size:16px;width:100%}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+input[type=color]{width:52px;height:40px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:2px}
+.toast{position:fixed;inset-inline:12px;bottom:max(16px,env(safe-area-inset-bottom));margin:auto;max-width:520px;background:#2b2e38;border:1px solid var(--line);border-radius:14px;padding:12px 16px;z-index:60;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:opacity .25s,transform .25s;opacity:0;transform:translateY(10px);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.toast.bad{border-color:var(--bad)}
+dialog{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:18px;width:min(560px,94vw);max-height:86vh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin-top:0}
+.pair{max-width:420px;margin:12vh auto 0;text-align:center}
+.pin{letter-spacing:.4em;text-align:center;font-size:28px!important;font-weight:900;direction:ltr}
+.empty{padding:26px 10px;text-align:center;color:var(--mute)}
+.ltr{direction:ltr;unicode-bidi:isolate}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
