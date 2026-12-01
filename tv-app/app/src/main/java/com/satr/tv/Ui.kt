@@ -88,7 +88,7 @@ object Ui
 	{
 		val neg = ms < 0
 		val a = kotlin.math.abs(ms) / 1000
-		val s = "%d:%02d:%02d".format(a / 3600, a / 60 % 60, a % 60)
+		val s = "%d:%02d:%02d".format(java.util.Locale.ROOT, a / 3600, a / 60 % 60, a % 60)
 		return if(neg) "-$s" else s
 	}
 }
