@@ -75,7 +75,7 @@ class WebServer(private val ctx: Context, port: Int) : NanoHTTPD(port)
 
 	private fun fileJson(f: Library.FileInfo) = JSONObject()
 		.put("name", f.name).put("path", f.path).put("size", f.size).put("cues", f.cues)
-		.put("pos", f.pos).put("offset", f.offset).put("last", f.last)
+		.put("pos", f.pos).put("offset", f.offset).put("last", f.last).put("scale", f.scale)
 
 	// ---------- static pages ----------
 
@@ -205,7 +205,7 @@ class WebServer(private val ctx: Context, port: Int) : NanoHTTPD(port)
 				val cues = lib.read(p)
 				val info = lib.fileInfo(p)
 				val resume = b.optBoolean("resume", false)
-				Playback.start(info.path, cues, "overlay", if(resume) info.pos else 0L, info.offset)
+				Playback.start(info.path, cues, "overlay", if(resume) info.pos else 0L, info.offset, info.scale)
 				lib.progress(info.path, if(resume) info.pos else 0L, info.offset, true)
 			}
 			"playUrl" -> {
@@ -228,6 +228,8 @@ class WebServer(private val ctx: Context, port: Int) : NanoHTTPD(port)
 			"nudge" -> Playback.nudge(b.optLong("d", 0))
 			"shift" -> { Playback.shift(b.optLong("d", 0)); saveOffset() }
 			"offset" -> { Playback.setOffset(b.optLong("v", 0)); saveOffset() }
+			"synchere" -> { if(!Playback.syncHere(b.optInt("i", -1))) throw ApiError(400, "جملة غير موجودة"); saveOffset() }
+			"resetsync" -> { Playback.resetSync(); saveOffset() }
 			"jump" -> Playback.jump(b.optInt("i", -1))
 			"hide" -> Playback.hidden = b.optBoolean("v", !Playback.hidden)
 			"autosync" -> Core.setAutoSync(b.optBoolean("v", !Playback.autoSync))
@@ -239,6 +241,6 @@ class WebServer(private val ctx: Context, port: Int) : NanoHTTPD(port)
 	private fun saveOffset()
 	{
 		val p = Playback.path ?: return
-		lib.progress(p, Playback.mediaTime(), Playback.offset, false)
+		lib.progress(p, Playback.mediaTime(), Playback.offset, false, Playback.scale)
 	}
 }
