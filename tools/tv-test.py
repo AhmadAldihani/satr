@@ -66,7 +66,8 @@ PATH = "أفلام أكشن/الموسم الأول/فلم.srt"
 call("/api/style", {"color": "#FFE14A", "bg": "box", "bgOpacity": 1, "size": 6, "position": "bottom", "margin": 8}, tok=tok)
 call("/api/cmd", {"cmd": "start", "path": PATH}, tok=tok)
 call("/api/cmd", {"cmd": "seek", "t": 5000}, tok=tok)
-sh("shell", "am", "start", "-a", "android.settings.SETTINGS"); time.sleep(4)
+# not the Settings app: Android hides other apps' layers over Settings screens on purpose
+sh("shell", "input", "keyevent", "KEYCODE_HOME"); time.sleep(4)
 st = call("/api/state", tok=tok)
 check(st.get("text", "").startswith("مرحبا"), f"current line is right ({st.get('text')!r})")
 check(st.get("sync", {}).get("granted") is True, "auto-sync permission is seen by the app")
@@ -75,6 +76,10 @@ W, H = img.size
 win = sh("shell", "dumpsys", "window", "windows")
 block = win[win.find("SatrCaptions") - 200: win.find("SatrCaptions") + 1500] if "SatrCaptions" in win else ""
 check("SatrCaptions" in win, "subtitle layer window exists")
+print("---- layer window ----\n" + block[:1400] + "\n----")
+print("screen size:", img.size)
+from collections import Counter
+print("bottom colours:", Counter(img.crop((0, int(H * 0.6), W, H)).resize((240, 60)).getdata()).most_common(8))
 check("NOT_TOUCHABLE" not in block, "layer has no FLAG_NOT_TOUCHABLE (lesson 2)")
 px = img.load()
 ys, xs, exact = [], [], 0
