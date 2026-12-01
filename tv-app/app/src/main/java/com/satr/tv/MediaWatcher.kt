@@ -32,6 +32,20 @@ class MediaWatcher(private val ctx: Context)
 		catch(_: Exception) { return null }
 		Playback.syncGranted = true
 		val others = list.filter { it.packageName != ctx.packageName }
+		Playback.sessions = others.map { c ->
+			val st = c.playbackState
+			val state = when(st?.state)
+			{
+				PlaybackState.STATE_PLAYING -> "شغّال"
+				PlaybackState.STATE_PAUSED -> "موقّف"
+				PlaybackState.STATE_BUFFERING -> "يحمّل"
+				PlaybackState.STATE_STOPPED -> "متوقف"
+				null -> "بدون حالة"
+				else -> "حالة ${st?.state}"
+			}
+			val pos = if(st == null || st.position < 0) "ما يعطي الوقت" else "الوقت ${Ui.clock(st.position)}"
+			"${label(c.packageName)} · $state · $pos"
+		}
 		val c = others.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
 			?: others.firstOrNull {
 				val s = it.playbackState?.state
