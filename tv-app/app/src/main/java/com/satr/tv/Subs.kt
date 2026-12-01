@@ -150,6 +150,29 @@ object Subs
 		return sb.toString()
 	}
 
+	/**
+	 * "This line is being said now": from one or two (film time, cue start) pairs, works out where the
+	 * subtitles sit on this copy of the film. A line is shown at film time = cue.start * scale + offset.
+	 * One pair fixes the offset (different intro); two pairs far apart also fix the speed
+	 * (a 25 fps file on a 23.976 fps copy drifts further every minute).
+	 */
+	fun fit(anchors: List<Pair<Long, Long>>, scale: Double): Pair<Long, Double>
+	{
+		val (t2, c2) = anchors.last()
+		if(anchors.size >= 2)
+		{
+			val far = anchors.dropLast(1).maxByOrNull { kotlin.math.abs(it.second - c2) }!!
+			val (t1, c1) = far
+			if(kotlin.math.abs(c2 - c1) >= 60_000)
+			{
+				val s = (t2 - t1).toDouble() / (c2 - c1).toDouble()
+				if(s in 0.9..1.1)
+					return Pair((t2 - c2 * s).toLong(), s)
+			}
+		}
+		return Pair((t2 - c2 * scale).toLong(), scale)
+	}
+
 	/** Index of the last cue that starts at or before [t], or -1. */
 	fun indexAt(cues: List<Cue>, t: Long): Int
 	{
