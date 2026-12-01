@@ -138,7 +138,7 @@ class MainActivity : SatrActivity()
 		try { qr.setImageBitmap(Ui.qr("${builtUrl}/#pin=${Core.pin}", 360)) } catch(_: Exception) { }
 		row.addView(qr, Ui.lp(Ui.dp(ctx, 132), Ui.dp(ctx, 132)))
 		val info = Ui.vbox(ctx).apply { setPadding(Ui.dp(ctx, 16), 0, Ui.dp(ctx, 16), 0) }
-		info.addView(Ui.text(ctx, builtUrl, 20f, Ui.INK, true).apply { textDirection = View.TEXT_DIRECTION_LTR })
+		info.addView(Ui.text(ctx, builtUrl, 18f, Ui.INK, true).apply { textDirection = View.TEXT_DIRECTION_LTR; setSingleLine(true) })
 		info.addView(Ui.text(ctx, "رمز الربط", 14f, Ui.MUTE).apply { setPadding(0, Ui.dp(ctx, 8), 0, 0) })
 		info.addView(Ui.text(ctx, Core.pin.chunked(3).joinToString(" "), 30f, Ui.INK, true).apply { textDirection = View.TEXT_DIRECTION_LTR })
 		row.addView(info)
@@ -225,8 +225,8 @@ class MainActivity : SatrActivity()
 			offsetText?.text = when
 			{
 				off == 0L -> "فرق التوقيت: صفر"
-				off < 0 -> "الترجمة مقدّمة ${"%.1f".format(-off / 1000.0)} ث"
-				else -> "الترجمة مأخّرة ${"%.1f".format(off / 1000.0)} ث"
+				off < 0 -> "الترجمة مقدّمة ${"%.1f".format(java.util.Locale.ROOT, -off / 1000.0)} ث"
+				else -> "الترجمة مأخّرة ${"%.1f".format(java.util.Locale.ROOT, off / 1000.0)} ث"
 			}
 		}
 		updateText?.text = when(Updater.status)
