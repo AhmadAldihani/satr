@@ -76,4 +76,18 @@ class SubsTest
 		val c = Subs.parse("1\n00:00:05,000 --> 00:00:05,000\nx\n")
 		assertEquals(7000L, c[0].end)
 	}
+
+	@Test fun savesWithWesternDigitsOnAnArabicTv()
+	{
+		val old = java.util.Locale.getDefault()
+		try
+		{
+			java.util.Locale.setDefault(java.util.Locale("ar", "SA"))
+			val c = Subs.parse(srt)
+			val out = Subs.toSrt(c)
+			assertTrue(out.contains("00:00:01,000 --> 00:00:02,500"))
+			assertEquals(c, Subs.parse(out))
+		}
+		finally { java.util.Locale.setDefault(old) }
+	}
 }
