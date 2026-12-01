@@ -79,6 +79,18 @@ jobs:
             *.png
             logcat.txt
 
+      - name: Publish test screenshots (pre-release, also when tests fail)
+        if: always()
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: test-${{ github.run_number }}
+          name: test screenshots ${{ github.run_number }}
+          prerelease: true
+          make_latest: false
+          files: |
+            *.png
+            logcat.txt
+
   setup:
     runs-on: ubuntu-latest
     steps:
