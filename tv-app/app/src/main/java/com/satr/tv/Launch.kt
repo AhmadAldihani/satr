@@ -80,7 +80,7 @@ object Launch
 		}
 		val cues = try { Core.library.read(f.path) } catch(e: Exception) { message(a, "خطأ", e.message ?: ""); return }
 		val pos = if(resume) f.pos else 0L
-		Playback.start(f.path, cues, "overlay", pos, f.offset)
+		Playback.start(f.path, cues, "overlay", pos, f.offset, f.scale)
 		Thread { try { Core.library.progress(f.path, pos, f.offset, true) } catch(_: Exception) { } }.start()
 		pickApp(a)
 	}
