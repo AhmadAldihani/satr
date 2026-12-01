@@ -135,7 +135,7 @@ object Subs
 		val h = ms / 3_600_000
 		val m = ms / 60_000 % 60
 		val s = ms / 1000 % 60
-		return "%02d:%02d:%02d,%03d".format(h, m, s, ms % 1000)
+		return "%02d:%02d:%02d,%03d".format(java.util.Locale.ROOT, h, m, s, ms % 1000)
 	}
 
 	/** Writes cues as a clean UTF-8 SRT (how every file is kept on the TV). */
