@@ -138,11 +138,15 @@ class MainActivity : SatrActivity()
 		try { qr.setImageBitmap(Ui.qr("${builtUrl}/#pin=${Core.pin}", 360)) } catch(_: Exception) { }
 		row.addView(qr, Ui.lp(Ui.dp(ctx, 132), Ui.dp(ctx, 132)))
 		val info = Ui.vbox(ctx).apply { setPadding(Ui.dp(ctx, 16), 0, Ui.dp(ctx, 16), 0) }
-		info.addView(Ui.text(ctx, builtUrl, 18f, Ui.INK, true).apply { textDirection = View.TEXT_DIRECTION_LTR; setSingleLine(true) })
-		info.addView(Ui.text(ctx, "رمز الربط", 14f, Ui.MUTE).apply { setPadding(0, Ui.dp(ctx, 8), 0, 0) })
+		info.addView(Ui.text(ctx, "رمز الربط", 14f, Ui.MUTE))
 		info.addView(Ui.text(ctx, Core.pin.chunked(3).joinToString(" "), 30f, Ui.INK, true).apply { textDirection = View.TEXT_DIRECTION_LTR })
 		row.addView(info)
 		conn.addView(row)
+		conn.addView(Ui.text(ctx, builtUrl.removePrefix("http://"), 20f, Ui.INK, true).apply {
+			textDirection = View.TEXT_DIRECTION_LTR
+			setSingleLine(true)
+			setPadding(0, Ui.dp(ctx, 10), 0, 0)
+		})
 		side.addView(conn, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { bottomMargin = Ui.dp(ctx, 14) })
 
 		val perms = Ui.card(ctx)
@@ -196,7 +200,8 @@ class MainActivity : SatrActivity()
 		val p = Playback.path ?: return
 		val pos = Playback.mediaTime()
 		val off = Playback.offset
-		Thread { try { Core.library.progress(p, pos, off, false) } catch(_: Exception) { } }.start()
+		val sc = Playback.scale
+		Thread { try { Core.library.progress(p, pos, off, false, sc) } catch(_: Exception) { } }.start()
 	}
 
 	private fun refresh()
@@ -263,10 +268,21 @@ class MainActivity : SatrActivity()
 			}
 			catch(_: Exception) { }
 		}
+		else if(!Playback.syncGranted)
+		{
+			try
+			{
+				startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+				return
+			}
+			catch(_: Exception) { }
+		}
 		Launch.message(this, "تفعيل الأذونات",
-			"في تلفزيونات Google TV غالباً ما فيه صفحة لهالأذونات، فتتفعّل مرة وحدة من الكمبيوتر:\n\n" +
-			"1) شغّل ملف satr-setup.bat من صفحة التحميل (مثل ما سوينا في ترجمني)، واكتب عنوان التلفزيون.\n\n" +
-			"أو اكتب الأوامر بنفسك:\n" +
+			"من إعدادات التلفزيون:\n" +
+			"الإعدادات ← التطبيقات ← وصول خاص للتطبيقات ←\n" +
+			"• العرض فوق التطبيقات الأخرى ← سطر ← شغّله (لازم)\n" +
+			"• الوصول إلى الإشعارات ← سطر ← شغّله (للتزامن التلقائي)\n\n" +
+			"إذا تلفزيونك ما فيه هالصفحات، تتفعّل من الكمبيوتر بالأوامر:\n" +
 			"adb shell appops set com.satr.tv SYSTEM_ALERT_WINDOW allow\n" +
 			"adb shell cmd notification allow_listener com.satr.tv/com.satr.tv.MediaListener\n\n" +
 			"الأول لازم (يطلّع الترجمة فوق التطبيقات)، والثاني للتزامن التلقائي مع نتفلكس وغيره.")
