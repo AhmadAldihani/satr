@@ -177,7 +177,7 @@ object Launch
 				"حط الفلم في فلاشة وشبكها بالتلفزيون، أو أرسل رابط الفيديو من صفحة الريموت في الموقع.")
 			return
 		}
-		val labels = vids.map { "${it.name}   ·   ${"%.1f".format(it.size / 1_073_741_824.0)} GB" }.toTypedArray()
+		val labels = vids.map { "${it.name}   ·   ${"%.1f".format(java.util.Locale.ROOT, it.size / 1_073_741_824.0)} GB" }.toTypedArray()
 		val d = AlertDialog.Builder(a, android.R.style.Theme_DeviceDefault_Dialog_Alert)
 			.setTitle("اختر الفيديو")
 			.setItems(labels) { _, which ->
